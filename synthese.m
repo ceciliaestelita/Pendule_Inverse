@@ -8,20 +8,19 @@ s= tf('s');
 
 %% 1.1: Função de transferência e estabilidade ---
 Gp = 1 / (1 - s^2/wnp^2);  % Gp(s) = Y(s)/U(s)
-disp('Função de transferência Gp(s):');
-Gp 
+disp('Gp(s):');Gp 
 
 % Forma alternativa explícita (equivalente): -wnp^2/(s^2 - wnp^2)
 Gp2 = tf(-wnp^2, [1 0 -wnp^2]);
 
-polos_Gp = pole(Gp);       % polos de Gp(s)
+polos_Gp = pole(Gp);       
 disp('Polos de Gp(s):');
 disp(polos_Gp);
 
 if all(real(polos_Gp) < 0)
-    disp('Sistema ESTÁVEL em malha aberta.');
+    disp('Sistema ESTÁVEL em malha aberta');
 else
-    disp(' Sistema INSTÁVEL em malha aberta (polo no semiplano direito).');
+    disp('Sistema INSTÁVEL em malha aberta (polo no semiplano direito)');
 end
 
 % Visualização dos polos e zeros
@@ -134,12 +133,12 @@ y = filter(B*T,P,yr) + filter(conv(S,B),P,pu) + filter(conv(A,S),P,py);
 u = filter(A*T,P,yr) - filter(conv(B,R),P,pu) - filter(conv(A,R),P,py);
 
 figure;
-subplot(2,1,1); stairs(t,y,'LineWidth',1.5); hold on;
+subplot(2,1,1); stairs(t,y); hold on;
 stairs(t,yr,'--r'); grid on; ylabel('y [m]');
-legend('y','y_r'); title('RST: saída');
-subplot(2,1,2); stairs(t,u,'LineWidth',1.5); hold on;
+legend('y','y_r'); title('RST: output');
+subplot(2,1,2); stairs(t,u); hold on;
 yline(0.3,'r--'); yline(-0.3,'r--'); grid on;
-ylabel('u [m]'); xlabel('t [s]'); title('RST: comando (limites \pm0,3 m)');
+ylabel('u [m]'); xlabel('t [s]'); title('RST: command (limits \pm0,3 m)');
 
 % Métricas
 yy = y(6:100)/0.05;
@@ -204,12 +203,12 @@ pu = zeros(1,N); pu(201:end) = 0.01;
 [y2,u2] = simula_retorno(true,  Ad,Bd,Cd,K,Ki,L,yr,pu,py);   % com observador
 
 figure;
-subplot(2,1,1); stairs(t,y1,'LineWidth',1.3); hold on;
-stairs(t,y2,'--','LineWidth',1.3); stairs(t,yr,':r'); grid on;
+subplot(2,1,1); stairs(t,y1); hold on;
+stairs(t,y2,'--'); stairs(t,yr,':r'); grid on;
 legend('Estado medido','Com observador','y_r'); ylabel('y [m]');
 title('Retorno de estado: saída');
-subplot(2,1,2); stairs(t,u1,'LineWidth',1.3); hold on;
-stairs(t,u2,'--','LineWidth',1.3);
+subplot(2,1,2); stairs(t,u1); hold on;
+stairs(t,u2,'--');
 yline(0.3,'r--'); yline(-0.3,'r--'); grid on;
 ylabel('u [m]'); xlabel('t [s]'); title('Comando (limites \pm0,3 m)');
 
