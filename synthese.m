@@ -1,4 +1,3 @@
-%% ===================== PARTE 1: ESTUDO PRELIMINAR =====================
 clear;
 clc;
 close all;
@@ -6,34 +5,32 @@ close all;
 wnp = 6.2;                 
 s= tf('s');             
 
-%% 1.1: Função de transferência e estabilidade ---
+%% 1.1: função transferência e estabilidade
 Gp = 1 / (1 - s^2/wnp^2);  % Gp(s) = Y(s)/U(s)
 disp('Gp(s):');Gp 
 
-% Forma alternativa explícita (equivalente): -wnp^2/(s^2 - wnp^2)
-Gp2 = tf(-wnp^2, [1 0 -wnp^2]);
-
 polos_Gp = pole(Gp);       
+
 disp('Polos de Gp(s):');
 disp(polos_Gp);
 
 if all(real(polos_Gp) < 0)
-    disp('Sistema ESTÁVEL em malha aberta');
+    disp('sistema estavel');
 else
-    disp('Sistema INSTÁVEL em malha aberta (polo no semiplano direito)');
+    disp('sistema instavel');
 end
 
-% Visualização dos polos e zeros
+% mapa dos polos e zeros
 figure;
 pzmap(Gp); grid on;
 title('Mapa de polos e zeros de G_p(s)');
 
-% Resposta ao degrau: mostra a divergência do sistema instável
+% resposta ao degrau: divergência do sistema instável
 figure;
 step(Gp, 2); grid on;
-title('Resposta ao degrau de G_p(s) (malha aberta)');
+title('Gp(s) step response');
 
-%% --- Questão 1.2: Representação de estado ---
+%% 1.2: representação de estado 
 % X = [y ; ydot]
 A = [0      1;
     wnp^2  0];
@@ -46,45 +43,27 @@ sys_ss = ss(A, B, C, D);
 disp('Representação de estado:');
 sys_ss
 
-%% --- Verificação: ss -> tf ---
-G_from_ss = tf(sys_ss);
-disp('Função de transferência obtida a partir do espaço de estados:');
-G_from_ss
 
-% Comparação numérica com Gp (deve ser ~0)
-erro_tf = norm(minreal(G_from_ss - Gp));
-fprintf('Diferença entre as duas FT: %.2e\n', erro_tf);
-
-%% --- Questão 1.3: Estabilidade via autovalores de A ---
+%% 1.3: estabilidade via autovalores de A 
 autovalores = eig(A);
 disp('Autovalores de A:');
-disp(autovalores);
-
-% Verificação: autovalores de A == polos de Gp(s)
-% (ordena os dois vetores antes de comparar)
-ok = norm(sort(autovalores) - sort(polos_Gp)) < 1e-9;
-if ok
-    disp('Verificação OK: autovalores de A = polos de Gp(s).');
-else
-    disp('ATENÇÃO: autovalores de A diferentes dos polos de Gp(s).');
-end
+autovalores
 
 if all(real(autovalores) < 0)
-    disp('=> Sistema ESTÁVEL (representação de estado).');
+    disp('sistema estável');
 else
-    disp('=> Sistema INSTÁVEL (representação de estado).');
+    disp('sistema instável');
 end
 
 % Polinômio característico de A (deve ser [1 0 -wnp^2])
 disp('Polinômio característico de A:');
-disp(poly(A));
+poly(A)
 
-%% ===================== PARTE 2: RST =====================
+%% Q2.2: discretização 
 wnp = 6.2;  Te = 0.2;
 
-%% --- Q2.2: discretização ---
 Gp  = tf(-wnp^2, [1 0 -wnp^2]);
-Gz  = c2d(Gp, Te, 'zoh');                 % para conferir
+Gz  = c2d(Gp, Te, 'zoh');                 
 a   = wnp*Te;  c = cosh(a);
 A   = [1 -2*c 1];                         % polinômio em z^-1
 B   = [0 (1-c) (1-c)];                    % (1-c)(z^-1 + z^-2)
@@ -92,10 +71,10 @@ disp('Gz (c2d):'); Gz
 disp('Polos discretos de G(z):'); disp(roots([1 -2*c 1]));
 fprintf('Ganho DC: %.4f\n', sum(B)/sum(A));
 
-%% --- Q2.3: especificações e polos desejados ---
+%%  Q2.3: especificações e polos desejados 
 tr_esp = 2.5;
 xi_des = 1;                               % sem ultrapassagem
-w_des  = 2.2;                             % ajustado por simulação (4.75/tr = 1.9 é o ponto de partida)
+w_des  = 1.9;                             
 Pc     = [1 2*xi_des*w_des w_des^2];      % Pc(s)
 p_cont = roots(Pc);                       % polos contínuos
 p_disc = exp(p_cont*Te);                  % polos discretos
@@ -106,7 +85,7 @@ disp('Polos contínuos:'); disp(p_cont);
 disp('Polos discretos:'); disp(p_disc);
 disp('P(z^-1):'); disp(P);
 
-%% --- Q2.4: Bezout  A*S + B*R = P ---
+%%  Q2.4: Bezout  A*S + B*R = P 
 % S = (1 - z^-1)(1 + s1p z^-1) = S0 + s1p*S1
 S0 = [1 -1 0];   S1 = [0 1 -1];
 AS0 = conv(A,S0);  AS1 = conv(A,S1);
@@ -119,11 +98,8 @@ S   = [1 s1p-1 -s1p];
 T   = sum(P)/sum(B);                      % T = P(1)/B(1)
 fprintf('s1p=%.4f | R=[%.4f %.4f %.4f] | T=%.4f\n', s1p, R, T);
 
-% Verificação de Bezout
-disp('Erro Bezout (deve ser ~0):');
-disp(norm(conv(A,S) + conv(B,R) - P));
 
-%% --- Q2.5: simulação com eventos em instantes diferentes ---
+%%  Q2.5 simulação com eventos em instantes diferentes 
 N  = 400;  t = (0:N-1)*Te;
 yr = zeros(1,N); yr(6:end)   = 0.05;      % consigna em t = 1 s
 py = zeros(1,N); py(101:end) = 0.01;      % perturbação de saída em t = 20 s
@@ -146,11 +122,10 @@ tr = (find(abs(yy-1)>0.05,1,'last'))*Te;
 fprintf('tr5%% = %.2f s | ultrapassagem = %.2f %% | max|u| = %.3f m\n', ...
     tr, (max(yy)-1)*100, max(abs(u)));
 
-%% ===================== PARTE 3: RETORNO DE ESTADO =====================
+%% Q3.1: discretização, estabilidade, controlabilidade, observabilidade 
 wnp = 6.2;  Te = 0.2;
 A = [0 1; wnp^2 0];  B = [0; -wnp^2];  C = [1 0];  D = 0;
 
-%% --- Q3.1: discretização, estabilidade, controlabilidade, observabilidade ---
 sysd = c2d(ss(A,B,C,D), Te, 'zoh');
 Ad = sysd.A;  Bd = sysd.B;  Cd = sysd.C;
 disp('Ad ='); disp(Ad);  disp('Bd ='); disp(Bd);
@@ -159,7 +134,7 @@ disp('|autovalores| (>1 => instável):'); disp(abs(eig(Ad)));
 fprintf('Posto de controlabilidade: %d (n=2)\n', rank(ctrb(Ad,Bd)));
 fprintf('Posto de observabilidade : %d (n=2)\n', rank(obsv(Ad,Cd)));
 
-%% --- Q3.2: ganhos com ação integral (sistema aumentado) ---
+%%  Q3.2: ganhos com ação integral (sistema aumentado) 
 w_des = 1.9;
 pd    = exp(-w_des*Te);                   % polo dominante discreto (duplo)
 Aa = [Ad zeros(2,1); -Cd 1];
@@ -170,7 +145,7 @@ K  = Kaug(1:2);  Ki = Kaug(3);
 disp('K, Ki ='); disp([K Ki]);
 disp('Polos de malha fechada (controle):'); disp(eig(Aa-Ba*Kaug));
 
-%% --- Q3.3: observador ---
+%%  Q3.3: observador 
 p_obs = [0.1 0.1];
 L = acker(Ad', Cd', p_obs)';
 disp('L ='); disp(L);
@@ -188,13 +163,14 @@ for k = 1:N
     if abs(x(1)) > 1e3, break; end        % evita overflow (sistema instável)
 end
 kk = find(any(X~=0,1),1,'last'); kk = min(kk,40);
+
 figure;
 subplot(2,1,1); plot(t(1:kk),X(1,1:kk),t(1:kk),Xh(1,1:kk),'--'); grid on;
 legend('y real','y estimado'); title('Observador: y');
 subplot(2,1,2); plot(t(1:kk),X(2,1:kk),t(1:kk),Xh(2,1:kk),'--'); grid on;
 legend('ydot real','ydot estimado'); title('Observador: ydot'); xlabel('t [s]');
 
-%% --- Q3.2 e Q3.4: simulação (sem e com observador) ---
+%%  Q3.2 e Q3.4: simulação (sem e com observador) 
 yr = zeros(1,N); yr(6:end)   = 0.05;
 py = zeros(1,N); py(101:end) = 0.01;
 pu = zeros(1,N); pu(201:end) = 0.01;
@@ -220,7 +196,7 @@ for m = 1:2
         nome, tr, (max(z)-1)*100, max(abs(uu)), yy(end));
 end
 
-%% --- função local ---
+%%  função local 
 function [y,u] = simula_retorno(usa_obs,Ad,Bd,Cd,K,Ki,L,yr,pu,py)
 N = numel(yr);  y = zeros(1,N);  u = zeros(1,N);
 x = [0;0];  xh = [0;0];  xi = 0;
