@@ -39,12 +39,12 @@ C = [1 0];
 D = 0;
 
 sys_ss = ss(A, B, C, D);
-disp('Representação de estado:');sys_ss
+disp('representação de estado:');sys_ss
 
 
 %% 1.3: estabilidade via autovalores de A 
 autovalores = eig(A);
-disp('Autovalores de A:');autovalores
+disp('autovalores de A:');autovalores
 
 if all(real(autovalores) < 0)
     disp('sistema estável');
@@ -53,7 +53,7 @@ else
 end
 
 % Polinômio característico de A (deve ser [1 0 -wnp^2])
-disp('Polinômio característico de A:');poly(A)
+disp('polinômio característico de A:');poly(A)
 
 %% Q2.2: discretização 
 wnp = 6.2;  Te = 0.2;
@@ -64,7 +64,7 @@ a   = wnp*Te;  c = cosh(a);
 A   = [1 -2*c 1];                         % polinômio em z^-1
 B   = [0 (1-c) (1-c)];                    % (1-c)(z^-1 + z^-2)
 disp('Gz (c2d):'); Gz
-disp('Polos discretos de G(z):');roots([1 -2*c 1])
+disp('polos discretos de G(z):');roots([1 -2*c 1])
 fprintf('Ganho DC: %.4f\n', sum(B)/sum(A));
 
 %%  Q2.3: especificações e polos desejados 
@@ -86,14 +86,13 @@ disp('P(z^-1):');P
 S0 = [1 -1 0];   S1 = [0 1 -1];
 AS0 = conv(A,S0);  AS1 = conv(A,S1);
 Br0 = conv(B,[1 0 0]);  Br1 = conv(B,[0 1 0]);  Br2 = conv(B,[0 0 1]);
-M   = [AS1.' Br0.' Br1.' Br2.'];          % 5x4 (linha 1 é trivial)
+M   = [AS1.' Br0.' Br1.' Br2.'];         
 rhs = (P - AS0).';
 x   = M(2:5,:) \ rhs(2:5);                % resolve as 4 equações
 s1p = x(1);  R = x(2:4).';
 S   = [1 s1p-1 -s1p];
 T   = sum(P)/sum(B);                      % T = P(1)/B(1)
 fprintf('s1p=%.4f | R=[%.4f %.4f %.4f] | T=%.4f\n', s1p, R, T);
-
 
 %%  Q2.5 simulação com eventos em instantes diferentes 
 N  = 400;  t = (0:N-1)*Te;
@@ -126,10 +125,10 @@ sysd = c2d(ss(A,B,C,D), Te, 'zoh');
 Ad = sysd.A;  Bd = sysd.B;  Cd = sysd.C;
 disp('Ad =');Ad
 disp('Bd =');Bd
-disp('Autovalores de Ad:');eig(Ad)
-disp('|autovalores| (>1 => instável):');abs(eig(Ad))
-fprintf('Posto de controlabilidade: %d (n=2)\n', rank(ctrb(Ad,Bd)));
-fprintf('Posto de observabilidade : %d (n=2)\n', rank(obsv(Ad,Cd)));
+disp('autovalores de Ad:');eig(Ad)
+disp('|autovalores| (>1 instável):');abs(eig(Ad))
+fprintf('posto de controlabilidade: %d (n=2)\n', rank(ctrb(Ad,Bd)));
+fprintf('posto de observabilidade : %d (n=2)\n', rank(obsv(Ad,Cd)));
 
 %%  Q3.2: ganhos com ação integral (sistema aumentado) 
 w_des = 1.9;
@@ -140,15 +139,15 @@ p_ctrl = [pd pd 0.1];                     % 2 dominantes + 1 rápido
 Kaug = acker(Aa, Ba, p_ctrl);             % u = -Kaug*[x; xi]
 K  = Kaug(1:2);  Ki = Kaug(3);
 disp('K, Ki =');[K Ki]
-disp('Polos de malha fechada (controle):'); eig(Aa-Ba*Kaug)
+disp('polos de malha fechada (controle):'); eig(Aa-Ba*Kaug)
 
 %%  Q3.3: observador 
 p_obs = [0.1 0.1];
 L = acker(Ad', Cd', p_obs)';
 disp('L ='); L
-disp('Polos do observador:'); eig(Ad-L*Cd)
+disp('polos do observador:'); eig(Ad-L*Cd)
 
-% Teste do observador (malha aberta, u = 0): o erro deve convergir a 0
+% teste do observador (malha aberta, u = 0), o erro deve convergir a 0
 N = 400;  t = (0:N-1)*Te;
 x = [0.02; 0];  xh = [0; 0];
 X = zeros(2,N);  Xh = zeros(2,N);
@@ -157,7 +156,7 @@ for k = 1:N
     yk = Cd*x;
     xh = Ad*xh + L*(yk - Cd*xh);
     x  = Ad*x;
-    if abs(x(1)) > 1e3, break; end        % evita overflow (sistema instável)
+    if abs(x(1)) > 1e3, break; end        
 end
 kk = find(any(X~=0,1),1,'last'); kk = min(kk,40);
 
