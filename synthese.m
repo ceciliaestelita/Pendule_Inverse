@@ -11,8 +11,7 @@ disp('Gp(s):');Gp
 
 polos_Gp = pole(Gp);       
 
-disp('Polos de Gp(s):');
-disp(polos_Gp);
+disp('Polos de Gp(s):');polos_Gp
 
 if all(real(polos_Gp) < 0)
     disp('sistema estavel');
@@ -40,14 +39,12 @@ C = [1 0];
 D = 0;
 
 sys_ss = ss(A, B, C, D);
-disp('Representação de estado:');
-sys_ss
+disp('Representação de estado:');sys_ss
 
 
 %% 1.3: estabilidade via autovalores de A 
 autovalores = eig(A);
-disp('Autovalores de A:');
-autovalores
+disp('Autovalores de A:');autovalores
 
 if all(real(autovalores) < 0)
     disp('sistema estável');
@@ -56,8 +53,7 @@ else
 end
 
 % Polinômio característico de A (deve ser [1 0 -wnp^2])
-disp('Polinômio característico de A:');
-poly(A)
+disp('Polinômio característico de A:');poly(A)
 
 %% Q2.2: discretização 
 wnp = 6.2;  Te = 0.2;
@@ -68,7 +64,7 @@ a   = wnp*Te;  c = cosh(a);
 A   = [1 -2*c 1];                         % polinômio em z^-1
 B   = [0 (1-c) (1-c)];                    % (1-c)(z^-1 + z^-2)
 disp('Gz (c2d):'); Gz
-disp('Polos discretos de G(z):'); disp(roots([1 -2*c 1]));
+disp('Polos discretos de G(z):');roots([1 -2*c 1])
 fprintf('Ganho DC: %.4f\n', sum(B)/sum(A));
 
 %%  Q2.3: especificações e polos desejados 
@@ -80,10 +76,10 @@ p_cont = roots(Pc);                       % polos contínuos
 p_disc = exp(p_cont*Te);                  % polos discretos
 p_aux  = [0.3 0.3];                       % polos auxiliares (rápidos)
 P      = poly([p_disc.' p_aux]);          % P(z^-1) de grau 4
-disp('Pc(s):'); disp(Pc);
-disp('Polos contínuos:'); disp(p_cont);
-disp('Polos discretos:'); disp(p_disc);
-disp('P(z^-1):'); disp(P);
+disp('Pc(s):');Pc
+disp('Polos contínuos:');p_cont
+disp('Polos discretos:');p_disc
+disp('P(z^-1):');P
 
 %%  Q2.4: Bezout  A*S + B*R = P 
 % S = (1 - z^-1)(1 + s1p z^-1) = S0 + s1p*S1
@@ -128,9 +124,10 @@ A = [0 1; wnp^2 0];  B = [0; -wnp^2];  C = [1 0];  D = 0;
 
 sysd = c2d(ss(A,B,C,D), Te, 'zoh');
 Ad = sysd.A;  Bd = sysd.B;  Cd = sysd.C;
-disp('Ad ='); disp(Ad);  disp('Bd ='); disp(Bd);
-disp('Autovalores de Ad:'); disp(eig(Ad));
-disp('|autovalores| (>1 => instável):'); disp(abs(eig(Ad)));
+disp('Ad =');Ad
+disp('Bd =');Bd
+disp('Autovalores de Ad:');eig(Ad)
+disp('|autovalores| (>1 => instável):');abs(eig(Ad))
 fprintf('Posto de controlabilidade: %d (n=2)\n', rank(ctrb(Ad,Bd)));
 fprintf('Posto de observabilidade : %d (n=2)\n', rank(obsv(Ad,Cd)));
 
@@ -142,14 +139,14 @@ Ba = [Bd; 0];
 p_ctrl = [pd pd 0.1];                     % 2 dominantes + 1 rápido
 Kaug = acker(Aa, Ba, p_ctrl);             % u = -Kaug*[x; xi]
 K  = Kaug(1:2);  Ki = Kaug(3);
-disp('K, Ki ='); disp([K Ki]);
-disp('Polos de malha fechada (controle):'); disp(eig(Aa-Ba*Kaug));
+disp('K, Ki =');[K Ki]
+disp('Polos de malha fechada (controle):'); eig(Aa-Ba*Kaug)
 
 %%  Q3.3: observador 
 p_obs = [0.1 0.1];
 L = acker(Ad', Cd', p_obs)';
-disp('L ='); disp(L);
-disp('Polos do observador:'); disp(eig(Ad-L*Cd));
+disp('L ='); L
+disp('Polos do observador:'); eig(Ad-L*Cd)
 
 % Teste do observador (malha aberta, u = 0): o erro deve convergir a 0
 N = 400;  t = (0:N-1)*Te;
@@ -202,7 +199,9 @@ N = numel(yr);  y = zeros(1,N);  u = zeros(1,N);
 x = [0;0];  xh = [0;0];  xi = 0;
 for k = 1:N
     y(k) = Cd*x + py(k);                         % medida (com perturbação de saída)
-    if usa_obs, xe = xh; else, xe = x; end       % estado usado na lei
+    if usa_obs, xe = xh;
+    else, xe = x;
+    end                                          % estado usado na lei
     u(k) = -K*xe - Ki*xi;
     if usa_obs
         xh = Ad*xh + Bd*u(k) + L*(y(k) - Cd*xh); % observador
