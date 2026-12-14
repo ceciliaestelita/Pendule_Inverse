@@ -11,7 +11,7 @@ disp('Gp(s):');Gp
 
 polos_Gp = pole(Gp);       
 
-disp('Polos de Gp(s):');polos_Gp
+disp('Polos de Gp(s):'); polos_Gp
 
 if all(real(polos_Gp) < 0)
     disp('sistema estavel');
@@ -103,13 +103,6 @@ pu = zeros(1,N); pu(201:end) = 0.01;      % perturbação de entrada em t = 40 s
 y = filter(B*T,P,yr) + filter(conv(S,B),P,pu) + filter(conv(A,S),P,py);
 u = filter(A*T,P,yr) - filter(conv(B,R),P,pu) - filter(conv(A,R),P,py);
 
-figure;
-subplot(2,1,1); stairs(t,y); hold on;
-stairs(t,yr,'--r'); grid on; ylabel('y [m]');
-legend('y','y_r'); title('RST: output');
-subplot(2,1,2); stairs(t,u); hold on;
-yline(0.3,'r--'); yline(-0.3,'r--'); grid on;
-ylabel('u [m]'); xlabel('t [s]'); title('RST: command (limits \pm0,3 m)');
 
 % Métricas
 yy = y(6:100)/0.05;
@@ -160,11 +153,6 @@ for k = 1:N
 end
 kk = find(any(X~=0,1),1,'last'); kk = min(kk,40);
 
-figure;
-subplot(2,1,1); plot(t(1:kk),X(1,1:kk),t(1:kk),Xh(1,1:kk),'--'); grid on;
-legend('y real','y estimado'); title('Observador: y');
-subplot(2,1,2); plot(t(1:kk),X(2,1:kk),t(1:kk),Xh(2,1:kk),'--'); grid on;
-legend('ydot real','ydot estimado'); title('Observador: ydot'); xlabel('t [s]');
 
 %%  Q3.2 e Q3.4: simulação (sem e com observador) 
 yr = zeros(1,N); yr(6:end)   = 0.05;
@@ -174,15 +162,6 @@ pu = zeros(1,N); pu(201:end) = 0.01;
 [y1,u1] = simula_retorno(false, Ad,Bd,Cd,K,Ki,L,yr,pu,py);   % sem observador
 [y2,u2] = simula_retorno(true,  Ad,Bd,Cd,K,Ki,L,yr,pu,py);   % com observador
 
-figure;
-subplot(2,1,1); stairs(t,y1); hold on;
-stairs(t,y2,'--'); stairs(t,yr,':r'); grid on;
-legend('Estado medido','Com observador','y_r'); ylabel('y [m]');
-title('Retorno de estado: saída');
-subplot(2,1,2); stairs(t,u1); hold on;
-stairs(t,u2,'--');
-yline(0.3,'r--'); yline(-0.3,'r--'); grid on;
-ylabel('u [m]'); xlabel('t [s]'); title('Comando (limites \pm0,3 m)');
 
 for m = 1:2
     if m==1, yy=y1; uu=u1; nome='Sem observador'; else, yy=y2; uu=u2; nome='Com observador'; end
